@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette - Farmer Voice AI */
+  --color-primary: #166534;        /* Forest Green */
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: #14532d;
+
+  --color-secondary: #22c55e;      /* Leaf Green */
+  --color-secondary-foreground: #ffffff;
+
+  --color-background: #ffffff;     /* White - main background */
+  --color-foreground: #1f2937;     /* Dark Charcoal - text */
+
+  --color-muted: #fdfdf8;          /* Light Cream - secondary background */
+  --color-muted-foreground: #6b7280;
+
+  --color-border: #e5e7eb;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
