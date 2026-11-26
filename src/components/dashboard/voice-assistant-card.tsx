@@ -110,11 +110,15 @@ export function VoiceAssistantCard({ className }: VoiceAssistantCardProps) {
     isSpeaking,
     isPaused,
     isAvailable: synthesisAvailable,
+    voicesLoaded,
     error: synthesisError,
     speak,
     resume,
     stop: stopSynthesis,
+    voiceForLanguage,
   } = useSpeechSynthesis();
+
+  const hasMatchingVoice = voiceForLanguage(language.speechCode);
 
   const [responseText, setResponseText] = React.useState<string | null>(null);
   const [responseSpoken, setResponseSpoken] = React.useState(false);
@@ -136,15 +140,30 @@ export function VoiceAssistantCard({ className }: VoiceAssistantCardProps) {
     }
   }, [status, transcript, languageShortCode, responseText]);
 
-  // Speak the test response when it appears
+  // Speak the test response when it appears (only when a matching voice exists).
   React.useEffect(() => {
-    if (responseText && !responseSpoken && synthesisAvailable) {
+    if (
+      responseText &&
+      !responseSpoken &&
+      synthesisAvailable &&
+      voicesLoaded &&
+      hasMatchingVoice
+    ) {
       const testResponse = TEST_RESPONSES[languageShortCode] ?? TEST_RESPONSES.en;
       speak(testResponse, language.speechCode);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setResponseSpoken(true);
     }
-  }, [responseText, responseSpoken, synthesisAvailable, speak, language.speechCode, languageShortCode]);
+  }, [
+    responseText,
+    responseSpoken,
+    synthesisAvailable,
+    voicesLoaded,
+    hasMatchingVoice,
+    speak,
+    language.speechCode,
+    languageShortCode,
+  ]);
 
   // Reset transcript and response when language changes
   React.useEffect(() => {
@@ -328,7 +347,7 @@ export function VoiceAssistantCard({ className }: VoiceAssistantCardProps) {
                   <span className="text-xs font-semibold text-primary uppercase tracking-wider">
                     Test Response — Not Agricultural Advice
                   </span>
-                  {synthesisAvailable && (
+                  {synthesisAvailable && hasMatchingVoice && (
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handleStopAudio}
@@ -362,6 +381,16 @@ export function VoiceAssistantCard({ className }: VoiceAssistantCardProps) {
                       )}
                     </div>
                   )}
+                  {synthesisAvailable &&
+                    voicesLoaded &&
+                    !hasMatchingVoice && (
+                      <div className="flex items-center justify-center gap-2 mt-1">
+                        <AlertCircle className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                        <span className="text-[10px] text-amber-800 font-medium leading-none">
+                          No voice for {language.speechCode} on this device
+                        </span>
+                      </div>
+                    )}
                 </div>
                 <div className="rounded-lg border border-primary bg-primary/5 p-4 text-left text-foreground">
                   <p className="text-sm leading-relaxed">
